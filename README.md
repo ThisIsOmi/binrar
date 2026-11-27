@@ -25,6 +25,8 @@ Only the destination drive's free space matters.
   `.tar.lz4`, and single `.gz` `.xz` `.zst` `.bz2` `.lz4` `.lzma` `.br` files.
 - **Compress:** files or folders to ZIP, TAR.ZST, TAR.XZ, TAR.GZ or TAR. Photos, videos and existing archives are stored
   without recompressing them, which is faster and gives the same size.
+- **View contents:** browse folders inside any archive or ISO, search all files, and extract only what you select.
+  ZIP, RAR, 7Z and ISO open instantly because only their headers are read.
 - **Safe by default:** files are written as `name.part` and renamed when complete. Cancelling removes partial files.
   Archive entries that try to write outside the destination (`../../Windows/...`) are skipped.
 - **Explorer integration:** right-click any archive for *Extract to folder with BinRAR* or *Extract with BinRAR…*, and

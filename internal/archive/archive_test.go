@@ -130,3 +130,40 @@ func TestDetectFormat(t *testing.T) {
 		}
 	}
 }
+
+func TestListAndSelectiveExtract(t *testing.T) {
+	src := makeTree(t)
+	dir := t.TempDir()
+	for _, ext := range []string{".zip", ".tar.zst"} {
+		out := filepath.Join(dir, "b"+ext)
+		if err := (&Job{}).Compress([]string{src}, out, 6); err != nil {
+			t.Fatal(err)
+		}
+		entries, err := (&Job{}).List(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, e := range entries {
+			if e.Name == "src/data/random.bin" && e.Size == 3<<20 {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("%s: listing missing src/data/random.bin: %v", ext, entries)
+		}
+		dest := filepath.Join(dir, "sel"+ext)
+		j := &Job{Only: []string{"src/data/sub", "src/empty.dat"}}
+		if err := j.Extract(out, dest); err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range []string{"src/data/sub/üñíçødé.txt", "src/data/sub/already.jpg", "src/empty.dat"} {
+			if _, err := os.Stat(filepath.Join(dest, want)); err != nil {
+				t.Errorf("%s: selected %s not extracted", ext, want)
+			}
+		}
+		if _, err := os.Stat(filepath.Join(dest, "src/data/random.bin")); err == nil {
+			t.Errorf("%s: unselected file was extracted", ext)
+		}
+	}
+}

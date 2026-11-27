@@ -40,6 +40,23 @@ type Job struct {
 	cancel   atomic.Bool
 	Log      func(string)
 	Password string
+	// Only, when non-empty, limits extraction to these entries (and everything inside selected folders).
+	Only []string
+}
+
+// want reports whether an archive entry is part of the selection.
+func (j *Job) want(name string) bool {
+	if len(j.Only) == 0 {
+		return true
+	}
+	name = strings.Trim(strings.ReplaceAll(name, "\\", "/"), "/")
+	for _, sel := range j.Only {
+		sel = strings.Trim(sel, "/")
+		if name == sel || strings.HasPrefix(name, sel+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func (j *Job) Cancel()     { j.cancel.Store(true) }
@@ -373,6 +390,9 @@ func (j *Job) Extract(archive, dest string) error {
 }
 
 func (j *Job) entry(dest, name string, isDir bool, src func() (io.ReadCloser, error), mtime time.Time) error {
+	if !j.want(name) {
+		return nil
+	}
 	target, err := safeJoin(dest, name)
 	if err != nil {
 		j.logf("%v", err)
@@ -400,7 +420,9 @@ func (j *Job) extractZip(archive, dest string) error {
 	defer zr.Close()
 	zr.RegisterDecompressor(zip.Deflate, func(r io.Reader) io.ReadCloser { return kflate.NewReader(r) })
 	for _, f := range zr.File {
-		j.Total += int64(f.UncompressedSize64)
+		if j.want(f.Name) {
+			j.Total += int64(f.UncompressedSize64)
+		}
 	}
 	j.checkSpace(dest, j.Total)
 	for _, f := range zr.File {
@@ -421,7 +443,7 @@ func (j *Job) rarOpts() []rardecode.Option {
 func (j *Job) extractRar(archive, dest string) error {
 	if list, err := rardecode.List(archive, j.rarOpts()...); err == nil {
 		for _, f := range list {
-			if !f.IsDir {
+			if !f.IsDir && j.want(f.Name) {
 				j.Total += f.UnPackedSize
 			}
 		}
@@ -439,6 +461,9 @@ func (j *Job) extractRar(archive, dest string) error {
 		}
 		if err != nil {
 			return passwordHint(err)
+		}
+		if !j.want(h.Name) {
+			continue // rardecode skips the unread data on the next call
 		}
 		if h.IsDir {
 			if t, e := safeJoin(dest, h.Name); e == nil {
@@ -483,7 +508,9 @@ func (j *Job) extract7z(archive, dest string) error {
 	}
 	defer rc.Close()
 	for _, f := range rc.File {
-		j.Total += int64(f.UncompressedSize)
+		if j.want(f.Name) {
+			j.Total += int64(f.UncompressedSize)
+		}
 	}
 	j.checkSpace(dest, j.Total)
 	for _, f := range rc.File { // in-order access keeps solid blocks streaming
@@ -543,6 +570,9 @@ func (j *Job) extractTar(archive, f, dest string) error {
 		}
 		if err != nil {
 			return err
+		}
+		if !j.want(h.Name) {
+			continue
 		}
 		target, e := safeJoin(dest, h.Name)
 		if e != nil {

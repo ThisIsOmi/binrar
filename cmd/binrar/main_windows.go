@@ -46,7 +46,9 @@ type app struct {
 	mw                         *walk.MainWindow
 	rbExtract, rbCompress      *walk.RadioButton
 	drop                       *walk.CustomWidget
-	chooseFile, chooseFolder   *walk.PushButton
+	chooseFolder, viewBtn      *walk.PushButton
+	actionsRow                 *walk.Composite
+	logo                       *walk.ImageView
 	destLabel                  *walk.Label
 	dest                       *walk.LineEdit
 	destBtn                    *walk.PushButton
@@ -86,13 +88,10 @@ func (a *app) applyMode() {
 	ex := a.extractMode()
 	a.fmtRow.SetVisible(!ex)
 	a.passRow.SetVisible(ex)
-	a.chooseFolder.SetVisible(!ex)
 	if ex {
-		a.chooseFile.SetText("Choose archive…")
 		a.destLabel.SetText("Extract to")
 		a.primary.SetText("Extract")
 	} else {
-		a.chooseFile.SetText("Choose files…")
 		a.destLabel.SetText("Save archive in")
 		a.primary.SetText("Compress")
 	}
@@ -101,13 +100,23 @@ func (a *app) applyMode() {
 		a.setSources(nil)
 	}
 	a.hideResult()
+	a.refreshActions()
 	a.drop.Invalidate()
+}
+
+// refreshActions shows "Choose folder…" when compressing and "View contents" once an archive is chosen.
+func (a *app) refreshActions() {
+	ex := a.extractMode()
+	a.chooseFolder.SetVisible(!ex)
+	a.viewBtn.SetVisible(ex && len(a.sources) == 1)
+	a.actionsRow.SetVisible(a.chooseFolder.Visible() || a.viewBtn.Visible())
 }
 
 func (a *app) setSources(paths []string) {
 	a.sources = paths
 	a.srcInfo.Store("")
 	a.hideResult()
+	a.refreshActions()
 	if len(paths) == 0 {
 		a.drop.Invalidate()
 		return
@@ -204,7 +213,11 @@ func (a *app) paintDrop(c *walk.Canvas, _ walk.Rectangle) error {
 			head = "Drop an archive here to extract"
 		}
 		line(head, a.fontB, colFg, mid-px(22), px(24))
-		line("or click to browse  ·  ZIP, RAR, 7Z, ISO, TAR and more", a.fontBody, colMuted, mid+px(2), px(22))
+		hint := "or click to choose files (Ctrl+O)"
+		if a.extractMode() {
+			hint = "or click to choose one (Ctrl+O)  ·  RAR, 7Z, ZIP, ISO, TAR and more"
+		}
+		line(hint, a.fontBody, colMuted, mid+px(2), px(22))
 		return nil
 	}
 	name := filepath.Base(strings.TrimRight(a.sources[0], `\/`))
@@ -216,7 +229,7 @@ func (a *app) paintDrop(c *walk.Canvas, _ walk.Rectangle) error {
 		info = "Measuring…"
 	}
 	line(name, a.fontB, colFg, mid-px(22), px(24))
-	line(info+"  ·  click to change", a.fontBody, colMuted, mid+px(2), px(22))
+	line(info+"  ·  click to change (Ctrl+O)", a.fontBody, colMuted, mid+px(2), px(22))
 	return nil
 }
 
@@ -271,7 +284,7 @@ func (a *app) setBusy(on bool) {
 	a.primary.SetVisible(!on)
 	a.cancel.SetVisible(on)
 	a.cancel.SetEnabled(on)
-	for _, w := range []walk.Widget{a.rbExtract, a.rbCompress, a.chooseFile, a.chooseFolder, a.dest, a.destBtn, a.format, a.pass} {
+	for _, w := range []walk.Widget{a.rbExtract, a.rbCompress, a.chooseFolder, a.viewBtn, a.dest, a.destBtn, a.format, a.pass} {
 		w.SetEnabled(!on)
 	}
 	if on {
@@ -299,7 +312,21 @@ func (a *app) showResult(ok bool, msg string, canOpen bool) {
 	a.resultBox.SetVisible(true)
 }
 
-func (a *app) start() {
+func (a *app) start() { a.run(nil) }
+
+// viewContents opens the archive browser; it can start a full or partial extraction.
+func (a *app) viewContents() {
+	if a.running || len(a.sources) != 1 {
+		return
+	}
+	sel, extract := showContents(a.mw, a.sources[0], a.pass.Text())
+	if extract {
+		a.run(sel)
+	}
+}
+
+// run extracts or compresses; only (extract mode) limits extraction to those archive entries.
+func (a *app) run(only []string) {
 	if a.running {
 		return
 	}
@@ -312,7 +339,7 @@ func (a *app) start() {
 		a.showResult(false, "Choose where to save the result.", false)
 		return
 	}
-	j := &archive.Job{Password: a.pass.Text()}
+	j := &archive.Job{Password: a.pass.Text(), Only: only}
 	a.job = j
 	extract := a.extractMode()
 	ext := formats[max(a.format.CurrentIndex(), 0)].ext
@@ -335,6 +362,9 @@ func (a *app) start() {
 	a.progressBox.SetVisible(true)
 	a.bar.SetValue(0)
 	a.progLine.SetText("Starting…")
+	if len(only) > 0 {
+		a.progLine.SetText(fmt.Sprintf("Extracting %d selected item(s)…", len(only)))
+	}
 	a.fileLine.SetText(" ")
 	started := time.Now()
 
@@ -379,7 +409,11 @@ func (a *app) start() {
 				a.fileLine.SetText(" ")
 				if extract {
 					a.lastOut, a.revealSel = dest, false
-					a.showResult(true, "Extracted to "+dest, true)
+					what := "Extracted to "
+					if len(only) > 0 {
+						what = fmt.Sprintf("Extracted %d selected item(s) to ", len(only))
+					}
+					a.showResult(true, what+dest, true)
 				} else {
 					a.lastOut, a.revealSel = outFile, true
 					a.showResult(true, "Saved "+filepath.Base(outFile), true)
@@ -475,9 +509,13 @@ func main() {
 		OnDropFiles: a.dropped,
 		Children: []Widget{
 			// Header
-			Composite{Layout: VBox{MarginsZero: true, Spacing: 2}, Children: []Widget{
-				Label{Text: "BinRAR", Font: Font{Family: "Segoe UI Semibold", PointSize: 17}, TextColor: colFg},
-				muted("Extract and compress straight to any drive. Nothing is staged on C:."),
+			Composite{Layout: HBox{MarginsZero: true, Spacing: 12}, Children: []Widget{
+				ImageView{AssignTo: &a.logo, MinSize: Size{Width: 44, Height: 44}, MaxSize: Size{Width: 44, Height: 44}, Mode: ImageViewModeZoom},
+				Composite{Layout: VBox{MarginsZero: true, Spacing: 0}, Children: []Widget{
+					Label{Text: "BinRAR", Font: Font{Family: "Segoe UI Semibold", PointSize: 17}, TextColor: colFg},
+					muted("Extract and compress straight to any drive. Nothing is staged on C:."),
+				}},
+				HSpacer{},
 			}},
 			VSpacer{Size: 4},
 
@@ -502,10 +540,10 @@ func main() {
 					}
 				},
 			},
-			Composite{Layout: HBox{MarginsZero: true}, Children: []Widget{
-				PushButton{AssignTo: &a.chooseFile, Text: "Choose archive…", OnClicked: a.browse},
-				PushButton{AssignTo: &a.chooseFolder, Text: "Choose folder…", OnClicked: a.browseFolder, Visible: false},
+			Composite{AssignTo: &a.actionsRow, Visible: false, Layout: HBox{MarginsZero: true}, Children: []Widget{
+				PushButton{AssignTo: &a.chooseFolder, Text: "Choose a folder instead…", OnClicked: a.browseFolder, Visible: false},
 				HSpacer{},
+				PushButton{AssignTo: &a.viewBtn, Text: "&View contents…", OnClicked: a.viewContents, Visible: false, MinSize: Size{Width: 140}},
 			}},
 			VSpacer{Size: 4},
 
@@ -567,6 +605,13 @@ func main() {
 		return
 	}
 	a.drop.SetCursor(walk.CursorHand())
+	if icon, err := walk.NewIconFromResourceIdWithSize(2, walk.Size{Width: 64, Height: 64}); err == nil {
+		a.logo.SetImage(icon)
+	}
+	open := walk.NewAction()
+	open.SetShortcut(walk.Shortcut{Modifiers: walk.ModControl, Key: walk.KeyO})
+	open.Triggered().Attach(a.browse)
+	a.mw.ShortcutActions().Add(open)
 	a.setMode(true)
 
 	// Launched from Explorer's right-click menu or with files dropped on the .exe

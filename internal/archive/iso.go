@@ -531,7 +531,7 @@ func (j *Job) extractISO(archive, dest string) error {
 		return err
 	}
 	for _, f := range files {
-		if !f.dir {
+		if !f.dir && j.want(f.name) {
 			j.Total += f.size
 		}
 	}
