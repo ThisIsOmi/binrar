@@ -1,0 +1,3 @@
+dist/
+cmd/binrar-setup/payload/*.exe
+*.syso
