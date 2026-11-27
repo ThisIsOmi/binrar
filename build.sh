@@ -4,9 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 VERSION="${1:-$(git describe --tags --always 2>/dev/null | sed 's/^v//' || echo dev)}"
 LDFLAGS="-H windowsgui -s -w -X github.com/ThisIsOmi/binrar/internal/version.Version=${VERSION}"
-export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
+# Install the resource embedder for the build machine itself, before switching to Windows output.
 command -v rsrc >/dev/null || go install github.com/akavel/rsrc@v0.10.2
 RSRC="$(command -v rsrc || echo "$(go env GOPATH)/bin/rsrc")"
+export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
 mkdir -p dist
 "$RSRC" -manifest assets/app.manifest -ico assets/icon.ico -arch amd64 -o cmd/binrar/rsrc_windows_amd64.syso
 "$RSRC" -manifest assets/app.manifest -ico assets/icon.ico -arch amd64 -o cmd/binrar-setup/rsrc_windows_amd64.syso
