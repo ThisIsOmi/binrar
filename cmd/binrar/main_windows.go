@@ -106,10 +106,13 @@ func (a *app) applyMode() {
 
 // refreshActions shows "Choose folder…" when compressing and "View contents" once an archive is chosen.
 func (a *app) refreshActions() {
+	// Decide from state, not from Visible(): Windows reports a child as hidden while its row is hidden.
 	ex := a.extractMode()
-	a.chooseFolder.SetVisible(!ex)
-	a.viewBtn.SetVisible(ex && len(a.sources) == 1)
-	a.actionsRow.SetVisible(a.chooseFolder.Visible() || a.viewBtn.Visible())
+	showFolder := !ex
+	showView := ex && len(a.sources) == 1
+	a.chooseFolder.SetVisible(showFolder)
+	a.viewBtn.SetVisible(showView)
+	a.actionsRow.SetVisible(showFolder || showView)
 }
 
 func (a *app) setSources(paths []string) {
