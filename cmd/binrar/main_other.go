@@ -36,7 +36,9 @@ func main() {
 	if os.Args[1] == "x" {
 		err = j.Extract(args[0], out)
 	} else {
-		err = j.Compress(args, out, 6)
+		level := archive.LevelMaximum // BINRAR_LEVEL=3 (fast), 6 (normal) or 9 (maximum)
+		fmt.Sscan(os.Getenv("BINRAR_LEVEL"), &level)
+		err = j.Compress(args, out, level)
 	}
 	close(stop)
 	if err != nil {

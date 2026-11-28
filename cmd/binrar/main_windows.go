@@ -35,11 +35,18 @@ var (
 type formatChoice struct{ ext, label string }
 
 var formats = []formatChoice{
-	{".zip", "ZIP  —  opens anywhere"},
-	{".tar.zst", "TAR.ZST  —  fast, small files"},
-	{".tar.xz", "TAR.XZ  —  smallest, slower"},
-	{".tar.gz", "TAR.GZ  —  widely supported"},
-	{".tar", "TAR  —  no compression"},
+	{".tar.zst", "TAR.ZST  —  smallest  (opens in Windows 11, 7-Zip, WinRAR)"},
+	{".zip", "ZIP  —  opens on any computer, larger files"},
+	{".tar.gz", "TAR.GZ  —  for older tools"},
+	{".tar", "TAR  —  no compression, fastest"},
+}
+
+var levels = []struct {
+	level int
+	label string
+}{
+	{archive.LevelMaximum, "Maximum  —  smallest file (recommended)"},
+	{archive.LevelFast, "Fast  —  about 3× quicker, larger file"},
 }
 
 type app struct {
@@ -53,7 +60,7 @@ type app struct {
 	dest                       *walk.LineEdit
 	destBtn                    *walk.PushButton
 	fmtRow, passRow            *walk.Composite
-	format                     *walk.ComboBox
+	format, level              *walk.ComboBox
 	pass                       *walk.LineEdit
 	progressBox                *walk.Composite
 	bar                        *walk.ProgressBar
@@ -287,8 +294,11 @@ func (a *app) setBusy(on bool) {
 	a.primary.SetVisible(!on)
 	a.cancel.SetVisible(on)
 	a.cancel.SetEnabled(on)
-	for _, w := range []walk.Widget{a.rbExtract, a.rbCompress, a.chooseFolder, a.viewBtn, a.dest, a.destBtn, a.format, a.pass} {
+	for _, w := range []walk.Widget{a.rbExtract, a.rbCompress, a.chooseFolder, a.viewBtn, a.dest, a.destBtn, a.format, a.level, a.pass} {
 		w.SetEnabled(!on)
+	}
+	if !on {
+		a.level.SetEnabled(formats[max(a.format.CurrentIndex(), 0)].ext != ".tar")
 	}
 	if on {
 		a.drop.SetCursor(walk.CursorArrow())
@@ -390,7 +400,7 @@ func (a *app) run(only []string) {
 		if extract {
 			err = j.Extract(sources[0], dest)
 		} else {
-			err = j.Compress(sources, outFile, 6)
+			err = j.Compress(sources, outFile, levels[max(a.level.CurrentIndex(), 0)].level)
 		}
 		close(stop)
 		elapsed := time.Since(started).Round(time.Second)
@@ -492,6 +502,10 @@ func main() {
 	a.fontTitle, _ = walk.NewFont("Segoe UI Semibold", 17, 0)
 	a.fontB, _ = walk.NewFont("Segoe UI Semibold", 11, 0)
 	a.fontBody, _ = walk.NewFont("Segoe UI", 10, 0)
+	levelLabels := make([]string, len(levels))
+	for i, l := range levels {
+		levelLabels[i] = l.label
+	}
 	labels := make([]string, len(formats))
 	for i, f := range formats {
 		labels[i] = f.label
@@ -562,7 +576,14 @@ func main() {
 			// Compress-only option
 			Composite{AssignTo: &a.fmtRow, Visible: false, Layout: VBox{MarginsZero: true, Spacing: 4}, Children: []Widget{
 				Label{Text: "Format", Font: Font{Family: "Segoe UI Semibold", PointSize: 10}, TextColor: colFg},
-				ComboBox{AssignTo: &a.format, Model: labels, CurrentIndex: 0},
+				ComboBox{AssignTo: &a.format, Model: labels, CurrentIndex: 0, OnCurrentIndexChanged: func() {
+					if a.level != nil { // plain TAR has nothing to tune
+						a.level.SetEnabled(formats[max(a.format.CurrentIndex(), 0)].ext != ".tar")
+					}
+				}},
+				VSpacer{Size: 4},
+				Label{Text: "Compression", Font: Font{Family: "Segoe UI Semibold", PointSize: 10}, TextColor: colFg},
+				ComboBox{AssignTo: &a.level, Model: levelLabels, CurrentIndex: 0},
 			}},
 
 			// Extract-only option

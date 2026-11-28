@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/rand"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -164,6 +165,36 @@ func TestListAndSelectiveExtract(t *testing.T) {
 		}
 		if _, err := os.Stat(filepath.Join(dest, "src/data/random.bin")); err == nil {
 			t.Errorf("%s: unselected file was extracted", ext)
+		}
+	}
+}
+
+func TestLevels(t *testing.T) {
+	src := makeTree(t)
+	dir := t.TempDir()
+	var sizes []int64
+	for _, lv := range []int{LevelFast, LevelNormal, LevelMaximum} {
+		out := filepath.Join(dir, fmt.Sprintf("l%d.tar.zst", lv))
+		if err := (&Job{}).Compress([]string{src}, out, lv); err != nil {
+			t.Fatal(err)
+		}
+		dest := filepath.Join(dir, fmt.Sprintf("x%d", lv))
+		if err := (&Job{}).Extract(out, dest); err != nil {
+			t.Fatal(err)
+		}
+		sameTree(t, src, filepath.Join(dest, "src"))
+		st, _ := os.Stat(out)
+		sizes = append(sizes, st.Size())
+	}
+	if sizes[2] > sizes[0] {
+		t.Errorf("maximum (%d bytes) should not be larger than fast (%d bytes)", sizes[2], sizes[0])
+	}
+}
+
+func TestZstdWindow(t *testing.T) {
+	for in, want := range map[int64]int{0: 1 << 20, 3 << 20: 4 << 20, 1 << 40: 128 << 20} {
+		if got := zstdWindow(in); got != want {
+			t.Errorf("zstdWindow(%d) = %d, want %d", in, got, want)
 		}
 	}
 }

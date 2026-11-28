@@ -12,7 +12,9 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -242,7 +244,56 @@ func collect(sources []string) ([]item, int64, error) {
 	return items, total, nil
 }
 
-var CompressFormats = []string{".zip", ".tar.zst", ".tar.xz", ".tar.gz", ".tar"}
+var CompressFormats = []string{".tar.zst", ".zip", ".tar.gz", ".tar.xz", ".tar"}
+
+// Compression levels (1-9 scale, as in most archivers).
+const (
+	LevelFast    = 3
+	LevelNormal  = 6
+	LevelMaximum = 9
+)
+
+// zstdWindow picks the look-back window: up to 128 MB (the largest that standard zstd
+// tools, 7-Zip and Windows open without special options), but no bigger than the data.
+func zstdWindow(total int64) int {
+	w := 1 << 20
+	for w < 128<<20 && int64(w) < total {
+		w <<= 1
+	}
+	return w
+}
+
+func zstdLevel(level int) zstd.EncoderLevel {
+	// Measured on a mixed 300 MB set: "better" is both faster and smaller than "default",
+	// so Fast and Normal share it; Maximum is where the large window pays off.
+	if level <= LevelNormal {
+		return zstd.SpeedBetterCompression
+	}
+	return zstd.SpeedBestCompression
+}
+
+// solidOrder puts folders first, then files grouped by type, then by name. In a solid
+// archive similar files end up next to each other, which compresses noticeably better.
+func solidOrder(items []item) {
+	sort.SliceStable(items, func(a, b int) bool {
+		x, y := items[a], items[b]
+		if x.dir != y.dir {
+			return x.dir
+		}
+		if x.dir {
+			return x.arc < y.arc
+		}
+		ex, ey := strings.ToLower(filepath.Ext(x.arc)), strings.ToLower(filepath.Ext(y.arc))
+		if ex != ey {
+			return ex < ey
+		}
+		bx, by := strings.ToLower(path.Base(x.arc)), strings.ToLower(path.Base(y.arc))
+		if bx != by {
+			return bx < by
+		}
+		return x.arc < y.arc
+	})
+}
 
 func (j *Job) Compress(sources []string, out string, level int) (err error) {
 	out, _ = filepath.Abs(out)
@@ -285,7 +336,7 @@ func (j *Job) Compress(sources []string, out string, level int) (err error) {
 	if fmtName == ".zip" {
 		zw := zip.NewWriter(f)
 		zw.RegisterCompressor(zip.Deflate, func(w io.Writer) (io.WriteCloser, error) {
-			return kflate.NewWriter(w, level)
+			return kflate.NewWriter(w, max(1, min(level, 9)))
 		})
 		for _, it := range items {
 			h, _ := zip.FileInfoHeader(it.info)
@@ -315,11 +366,12 @@ func (j *Job) Compress(sources []string, out string, level int) (err error) {
 	var cw io.WriteCloser
 	switch fmtName {
 	case ".tar.gz":
-		cw, _ = kgzip.NewWriterLevel(f, level)
+		cw, _ = kgzip.NewWriterLevel(f, max(1, min(level, 9)))
 	case ".tar.xz":
-		cw, err = xz.WriterConfig{DictCap: 1 << 24}.NewWriter(f)
+		cw, err = xz.WriterConfig{DictCap: min(zstdWindow(total), 64<<20)}.NewWriter(f)
 	case ".tar.zst":
-		cw, err = zstd.NewWriter(f, zstd.WithEncoderLevel(zstd.EncoderLevelFromZstd(level*2)))
+		cw, err = zstd.NewWriter(f, zstd.WithEncoderLevel(zstdLevel(level)),
+			zstd.WithWindowSize(zstdWindow(total)), zstd.WithEncoderCRC(true))
 	}
 	if err != nil {
 		return err
@@ -328,6 +380,7 @@ func (j *Job) Compress(sources []string, out string, level int) (err error) {
 	if cw != nil {
 		w = cw
 	}
+	solidOrder(items)
 	tw := tar.NewWriter(w)
 	for _, it := range items {
 		h, _ := tar.FileInfoHeader(it.info, "")

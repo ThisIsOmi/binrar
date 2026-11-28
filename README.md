@@ -60,8 +60,10 @@ destination. Nothing is staged on C:, and only the destination drive's free spac
   - Single compressed files: `.gz`, `.xz`, `.zst`, `.bz2`, `.lz4`, `.lzma`, `.br`.
 - **View contents before extracting.** Browse folders inside any archive or ISO, search all files, and
   **extract only the files you select**. ZIP, RAR, 7z and ISO open instantly because only their index is read.
-- **Compresses files and folders** to ZIP, TAR.ZST, TAR.XZ, TAR.GZ or TAR. Photos, videos and existing
-  archives are stored without recompressing, so it's faster with the same result.
+- **Strong compression.** Files and folders go to TAR.ZST by default: solid Zstandard with a 128 MB window,
+  with files grouped by type so similar data sits together. On a mixed test set it matches 7-Zip's Ultra-level
+  LZMA2 in size while running about 8× faster (see [Compression results](#compression-results)).
+  ZIP, TAR.GZ and TAR are available too.
 - **Right-click menu:** *Extract to folder with BinRAR*, *Extract with BinRAR…* and *Compress with BinRAR…*
   (on Windows 11, under **Show more options**).
 - **Safe by default.**
@@ -91,6 +93,23 @@ Requires Windows 10 or 11 (64-bit). Uninstall from **Settings → Apps**. Silent
 3. Click **Extract**. Only E: is written to; C: free space doesn't change.
 
 The same works for 7z, ZIP and ISO files, and in reverse for compressing a folder onto another drive.
+
+## Compression results
+
+Measured on a 300 MB mix of programs, source code, documents and media (2-core machine). Lower is better.
+
+| Tool and setting | Size vs original | Time |
+|---|---|---|
+| **BinRAR 1.2: TAR.ZST, Maximum** | **31.8%** | **16 s** |
+| BinRAR 1.2: TAR.ZST, Fast | 41.6% | 5 s |
+| xz -9, the LZMA2 method 7-Zip uses at Ultra | 31.4% | 123 s |
+| xz -6, the LZMA2 method 7-Zip uses at Normal | 35.2% | 71 s |
+| BinRAR 1.1: TAR.ZST (previous version) | 40.0% | 21 s |
+| ZIP, Deflate level 9 (any ZIP tool) | 48.1% | 23 s |
+
+ZIP is limited by its Deflate method, which can only look back 32 KB for repeats, so every ZIP tool lands near
+that last row. Choose ZIP only when the archive must open on any computer. TAR.ZST opens natively in Windows 11
+File Explorer, in 7-Zip 24.01 or newer, and in WinRAR 6.10 or newer.
 
 ## Comparison
 
