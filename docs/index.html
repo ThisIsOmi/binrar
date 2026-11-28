@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BinRAR: Free RAR &amp; 7z Extractor That Won't Fill Your C: Drive</title>
+<meta name="description" content="Free, open-source Windows app that extracts RAR, 7z, ZIP and ISO files straight to any drive. No temp files on C:, no “not enough space on the disk” errors.">
+<meta name="keywords" content="BinRAR, RAR extractor, free WinRAR alternative, extract RAR to another drive, not enough space on the disk, 7-Zip temp folder, ISO extractor, multi-part RAR, Windows 11">
+<link rel="canonical" href="https://thisisomi.github.io/binrar/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#2563EB">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BinRAR">
+<meta property="og:title" content="BinRAR: extract RAR, 7z, ZIP & ISO straight to any drive">
+<meta property="og:description" content="Free Windows extractor that never stages files in the C: temp folder. Big archives, small SSD, no “not enough space” errors.">
+<meta property="og:url" content="https://thisisomi.github.io/binrar/">
+<meta property="og:image" content="https://thisisomi.github.io/binrar/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BinRAR: extract RAR, 7z, ZIP & ISO straight to any drive">
+<meta name="twitter:description" content="Free Windows extractor that never stages files in the C: temp folder.">
+<meta name="twitter:image" content="https://thisisomi.github.io/binrar/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "BinRAR",
+      "description": "Free, open-source Windows app that extracts RAR, 7z, ZIP and ISO files straight to any drive without using temp space on the C: drive.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "File archiver",
+      "operatingSystem": "Windows 10, Windows 11",
+      "url": "https://thisisomi.github.io/binrar/",
+      "downloadUrl": "https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe",
+      "installUrl": "https://github.com/ThisIsOmi/binrar/releases/latest",
+      "image": "https://thisisomi.github.io/binrar/icon.png",
+      "screenshot": "https://thisisomi.github.io/binrar/screenshot.png",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Amiya Sutradhar", "url": "https://github.com/ThisIsOmi" },
+      "codeRepository": "https://github.com/ThisIsOmi/binrar",
+      "featureList": "Extract RAR, RAR5, solid and multi-part RAR; 7z; ZIP; ISO (UDF, ISO 9660); TAR, tar.gz, tar.xz, tar.zst; view contents and extract selected files; compress to ZIP and TAR; no temp files on the C: drive"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does WinRAR or 7-Zip say “not enough space on the disk” when the destination drive has space?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Many archive tools first unpack files into the Windows temp folder on C: and then move them to the destination, especially with drag-and-drop extraction. If C: is nearly full, extraction fails even when the destination drive has room. BinRAR writes straight to the destination, so only that drive needs free space." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is BinRAR a free WinRAR alternative?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. BinRAR is free and open-source under the MIT license, with no trial period or nag screens. It extracts RAR files (including RAR5, solid and multi-part archives) and compresses to ZIP and TAR formats. It does not create RAR archives." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can BinRAR extract multi-part RAR files?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Open the first part, for example game.part1.rar, and BinRAR reads the remaining parts automatically as long as they are in the same folder." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can BinRAR open ISO files?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. BinRAR reads UDF disc images such as Windows installation ISOs and DVD images, as well as ISO 9660 images with Joliet and Rock Ridge file names." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does BinRAR need administrator rights?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The installer installs BinRAR for your Windows account only, in your user profile, so no administrator prompt appears." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<style>
+  :root {
+    --primary: #2563EB; --primary-dark: #1D4ED8; --tint: #EFF4FF;
+    --fg: #0F172A; --muted: #475569; --line: #E2E8F0; --bg: #FFFFFF; --soft: #F8FAFC;
+    --radius: 14px;
+    --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  body { margin: 0; font-family: var(--font); color: var(--fg); background: var(--bg); font-size: 17px; line-height: 1.6; }
+  a { color: var(--primary); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 12px; background: #fff; padding: 8px 12px; z-index: 10; }
+
+  header.nav { position: sticky; top: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); z-index: 5; }
+  header.nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: var(--fg); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  nav.links { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; }
+  nav.links a:hover { color: var(--fg); }
+  nav.links a.btn-primary, nav.links a.btn-primary:hover { color: #fff; }
+  @media (max-width: 720px) { nav.links a:not(.btn) { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; border-radius: 10px;
+         padding: 14px 22px; min-height: 48px; transition: background-color .2s, border-color .2s, transform .2s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { color: var(--fg); border: 1px solid var(--line); background: #fff; }
+  .btn-ghost:hover { border-color: #CBD5E1; }
+  .btn-sm { padding: 8px 14px; min-height: 40px; font-size: 15px; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  .hero { padding: 72px 0 40px; background: linear-gradient(180deg, var(--soft), #fff); }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow { display: inline-block; font-size: 14px; font-weight: 600; color: var(--primary); background: var(--tint); padding: 6px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 16px 0 18px; }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .shot { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 60px -20px rgba(15,23,42,.35), 0 0 0 1px rgba(15,23,42,.06); }
+
+  section { padding: 72px 0; }
+  section.alt { background: var(--soft); border-block: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 14px; }
+  .sub { color: var(--muted); max-width: 44em; margin: 0 0 36px; }
+
+  .problem { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 820px) { .problem { grid-template-columns: 1fr; } }
+  .flow { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .flow h3 { margin: 0 0 14px; font-size: 18px; }
+  .flow ol { margin: 0; padding-left: 20px; color: var(--muted); }
+  .flow.bad h3 { color: #B91C1C; } .flow.good h3 { color: #15803D; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: #fff; }
+  .card h3 { margin: 12px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .ico { width: 44px; height: 44px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; }
+  .ico svg { width: 22px; height: 22px; stroke: var(--primary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .formats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .formats span { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
+
+  .steps { counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0; list-style: none; }
+  @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
+  .steps li { counter-increment: s; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; background: #fff; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; margin-bottom: 12px; }
+  .steps strong { display: block; margin-bottom: 4px; }
+  .steps span { color: var(--muted); font-size: 16px; }
+
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  th { background: var(--soft); font-weight: 600; }
+  td.yes { color: #15803D; font-weight: 600; } td.no { color: #B91C1C; }
+
+  details { border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; background: #fff; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; padding: 18px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--primary); font-size: 22px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { margin: 0 0 18px; color: var(--muted); }
+
+  .final { text-align: center; }
+  .final .cta { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">BinRAR</a>
+    <nav class="links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#formats">Formats</a>
+      <a href="#faq">FAQ</a>
+      <a href="fix-not-enough-space-on-disk.html">Fix “not enough space”</a>
+      <a href="https://github.com/ThisIsOmi/binrar">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Free &amp; open source · Windows 10 and 11</span>
+        <h1>Extract RAR, 7z, ZIP &amp; ISO files straight to any drive</h1>
+        <p class="lead">BinRAR unpacks huge archives directly to the drive you choose, without staging anything in the
+          temp folder on C:. A big archive and a small SSD? No more <em>“There is not enough space on the disk.”</em></p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/ThisIsOmi/binrar">View source on GitHub</a>
+        </div>
+        <p class="meta">17 MB installer · No admin rights needed · Portable version also available ·
+          <a href="https://github.com/ThisIsOmi/binrar/releases/latest">Release notes</a></p>
+      </div>
+      <img class="shot" src="screenshot.png" width="625" height="592"
+           alt="BinRAR main window: a 15 GB multi-part RAR archive selected, ready to extract to drive E:">
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>Why extraction fails when your drive has plenty of space</h2>
+      <p class="sub">Many archive tools, and Windows' own built-in extraction, unpack into
+        <code>C:\Users\you\AppData\Local\Temp</code> first, then move the files to where you asked. On a nearly
+        full C: drive, a 60 GB archive fails even if the destination drive is empty.</p>
+      <div class="problem">
+        <div class="flow bad">
+          <h3>Temp-based extraction</h3>
+          <ol>
+            <li>Unpacks everything to the temp folder on C:</li>
+            <li>C: runs out of space: “There is not enough space on the disk”</li>
+            <li>Leftover temp files keep eating C: space</li>
+          </ol>
+        </div>
+        <div class="flow good">
+          <h3>BinRAR</h3>
+          <ol>
+            <li>Reads the archive a few megabytes at a time</li>
+            <li>Writes each file straight to the destination drive</li>
+            <li>C: free space never changes</li>
+          </ol>
+        </div>
+      </div>
+      <p style="margin-top:24px"><a href="fix-not-enough-space-on-disk.html">Read the full guide to fixing “not enough space on the disk” in WinRAR, 7-Zip and Windows →</a></p>
+    </div>
+  </section>
+
+  <section id="features" class="alt">
+    <div class="wrap">
+      <h2>Everything you need, nothing you don't</h2>
+      <p class="sub">A small native Windows app: one executable, no ads, no trial period.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><path d="m16 15 3 3 3-3M19 10v8"/></svg></div>
+          <h3>Zero temp space on C:</h3>
+          <p>Data streams from the archive to the destination in 4 MB chunks. Only the destination drive needs room.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></div>
+          <h3>View contents first</h3>
+          <p>Browse folders inside any archive or ISO, search every file, and extract only what you select.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M9 12h6"/></svg></div>
+          <h3>Multi-part &amp; solid RAR</h3>
+          <p>RAR4 and RAR5, solid archives, <code>.part1.rar</code> sets and password-protected files.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <h3>ISO disc images</h3>
+          <p>Windows install ISOs and DVD images (UDF), plus ISO 9660 with Joliet and Rock Ridge names.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Safe by default</h3>
+          <p>Files are written as <code>.part</code> and renamed when complete. Cancelling cleans up, and malicious paths are blocked.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4zM4 14h16v6H4z"/><path d="M8 7h.01M8 17h.01"/></svg></div>
+          <h3>Right-click integration</h3>
+          <p><em>Extract to folder</em>, <em>Extract with BinRAR…</em> and <em>Compress with BinRAR…</em>, right in Explorer.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formats">
+    <div class="wrap">
+      <h2>Supported formats</h2>
+      <p class="sub">Extract all of these. Compress to ZIP, TAR.ZST, TAR.XZ, TAR.GZ or TAR. Photos, videos and existing
+        archives are stored without recompressing, so it's faster with the same size.</p>
+      <div class="formats" role="list">
+        <span role="listitem">RAR</span><span role="listitem">RAR5</span><span role="listitem">7Z</span>
+        <span role="listitem">ZIP</span><span role="listitem">ZIP64</span><span role="listitem">ISO</span>
+        <span role="listitem">IMG</span><span role="listitem">TAR</span><span role="listitem">TAR.GZ / TGZ</span>
+        <span role="listitem">TAR.XZ</span><span role="listitem">TAR.ZST</span><span role="listitem">TAR.BZ2</span>
+        <span role="listitem">TAR.LZ4</span><span role="listitem">GZ</span><span role="listitem">XZ</span>
+        <span role="listitem">ZST</span><span role="listitem">BZ2</span><span role="listitem">LZ4</span>
+        <span role="listitem">LZMA</span><span role="listitem">BR</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="alt">
+    <div class="wrap">
+      <h2>How to extract a RAR file to another drive</h2>
+      <p class="sub">Three steps, and C: is never touched.</p>
+      <ol class="steps">
+        <li><strong>Drop the archive</strong><span>Drag a .rar, .7z, .zip or .iso onto BinRAR, or right-click it in Explorer. For multi-part sets, use the .part1.rar.</span></li>
+        <li><strong>Pick any drive</strong><span>Under <em>Extract to</em>, choose a folder on the drive with space, such as E:\Games.</span></li>
+        <li><strong>Click Extract</strong><span>Watch the speed and time remaining. Open the folder when it's done.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <h2>BinRAR vs temp-based extraction</h2>
+      <p class="sub">What changes when nothing is staged on the system drive.</p>
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">BinRAR</th><th scope="col">Temp-based extraction</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Space needed on C:</th><td class="yes">None</td><td class="no">Up to the full unpacked size</td></tr>
+          <tr><th scope="row">Times the data is written</th><td class="yes">Once, to the destination</td><td class="no">Twice: temp, then moved</td></tr>
+          <tr><th scope="row">Big archive, small SSD</th><td class="yes">Works</td><td class="no">“Not enough space on the disk”</td></tr>
+          <tr><th scope="row">After cancel or crash</th><td class="yes">Partial files removed</td><td class="no">Leftovers in %TEMP%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap">
+      <h2>Frequently asked questions</h2>
+      <details>
+        <summary>Why does WinRAR or 7-Zip say “not enough space on the disk” when my destination drive has space?</summary>
+        <p>Many archive tools first unpack files into the Windows temp folder on C: and then move them, especially with
+          drag-and-drop extraction. If C: is nearly full, the extraction fails no matter how much space the destination has.
+          BinRAR writes straight to the destination, so only that drive needs free space.
+          <a href="fix-not-enough-space-on-disk.html">See the full guide.</a></p>
+      </details>
+      <details>
+        <summary>Is BinRAR a free WinRAR alternative?</summary>
+        <p>Yes. It's free and open-source (MIT license), with no trial period or nag screens. It extracts RAR files,
+          including RAR5, solid and multi-part archives, and compresses to ZIP and TAR formats. It does not create RAR archives.</p>
+      </details>
+      <details>
+        <summary>Can it extract multi-part RAR files (.part1.rar, .part2.rar)?</summary>
+        <p>Yes. Open the first part and BinRAR reads the rest automatically, as long as all parts are in the same folder.</p>
+      </details>
+      <details>
+        <summary>Can BinRAR open ISO files?</summary>
+        <p>Yes. It reads UDF images such as Windows installation ISOs and DVD images, and ISO 9660 images with Joliet and Rock Ridge file names.</p>
+      </details>
+      <details>
+        <summary>Can I see what's inside an archive before extracting?</summary>
+        <p>Yes. Click <em>View contents…</em> to browse folders, search, sort by size or date, and extract only the files you select.</p>
+      </details>
+      <details>
+        <summary>Why does Windows show a SmartScreen warning?</summary>
+        <p>SmartScreen warns about new apps that aren't code-signed yet. BinRAR's full source code is public, and every release is built
+          automatically from that source by GitHub Actions. Click <em>More info → Run anyway</em> to install.</p>
+      </details>
+      <details>
+        <summary>Does it need administrator rights?</summary>
+        <p>No. BinRAR installs for your Windows account only, in your user profile, so there's no admin prompt.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Stop filling up your C: drive</h2>
+      <p class="sub" style="margin-inline:auto">Free for Windows 10 and 11. Installs in seconds, without admin rights.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe">Download BinRAR</a>
+        <a class="btn btn-ghost" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR.exe">Portable version</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 BinRAR · MIT license · Not affiliated with RARLAB, WinRAR or 7-Zip.</span>
+    <span><a href="https://github.com/ThisIsOmi/binrar">Source code</a> · <a href="https://github.com/ThisIsOmi/binrar/issues">Report a problem</a> · <a href="fix-not-enough-space-on-disk.html">Not enough space guide</a></span>
+  </div>
+</footer>
+</body>
+</html>

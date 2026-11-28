@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix “Not Enough Space on the Disk” When Extracting Archives</title>
+<meta name="description" content="WinRAR or 7-Zip says not enough space even though the destination drive is empty? It's the temp folder on C:. Five ways to fix it, step by step.">
+<link rel="canonical" href="https://thisisomi.github.io/binrar/fix-not-enough-space-on-disk.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#2563EB">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BinRAR">
+<meta property="og:title" content="Fix “There is not enough space on the disk” when extracting archives">
+<meta property="og:description" content="Why WinRAR and 7-Zip fill up your C: drive when extracting to another drive, and how to fix it.">
+<meta property="og:url" content="https://thisisomi.github.io/binrar/fix-not-enough-space-on-disk.html">
+<meta property="og:image" content="https://thisisomi.github.io/binrar/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HowTo",
+      "name": "Fix “There is not enough space on the disk” when extracting an archive to another drive",
+      "description": "Stop WinRAR, 7-Zip and Windows from unpacking archives into the temp folder on the C: drive.",
+      "step": [
+        { "@type": "HowToStep", "name": "Use the Extract command instead of drag-and-drop", "text": "In WinRAR or 7-Zip, select the archive and use Extract To / Extract files and choose the destination folder, instead of dragging files out of the archive window." },
+        { "@type": "HowToStep", "name": "Move WinRAR's temporary folder", "text": "In WinRAR open Options, Settings, Paths and set Folder for temporary files to a folder on a drive with free space." },
+        { "@type": "HowToStep", "name": "Set 7-Zip's working folder", "text": "In 7-Zip File Manager open Tools, Options, Folders, choose Specified under Working folder and pick a folder on a drive with free space." },
+        { "@type": "HowToStep", "name": "Move the Windows TEMP folder", "text": "Open Edit environment variables for your account and set TEMP and TMP to a folder on a drive with free space, then sign out and back in." },
+        { "@type": "HowToStep", "name": "Use an extractor that streams to the destination", "text": "BinRAR writes extracted files directly to the destination drive and never uses the temp folder on C:." }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "BinRAR", "item": "https://thisisomi.github.io/binrar/" },
+        { "@type": "ListItem", "position": 2, "name": "Fix not enough space on the disk", "item": "https://thisisomi.github.io/binrar/fix-not-enough-space-on-disk.html" }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --primary:#2563EB; --tint:#EFF4FF; --fg:#0F172A; --muted:#475569; --line:#E2E8F0; --soft:#F8FAFC;
+          --font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:var(--font); color:var(--fg); font-size:17px; line-height:1.7; background:#fff; }
+  a { color:var(--primary); } a:focus-visible { outline:3px solid var(--primary); outline-offset:3px; border-radius:4px; }
+  header.nav { border-bottom:1px solid var(--line); }
+  header.nav .wrap, main, footer .wrap { max-width:760px; margin:0 auto; padding:0 24px; }
+  header.nav .wrap { display:flex; align-items:center; height:64px; gap:16px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; color:var(--fg); text-decoration:none; }
+  .brand img { width:30px; height:30px; }
+  .dl { margin-left:auto; background:var(--primary); color:#fff; text-decoration:none; font-weight:600; padding:9px 16px; border-radius:10px; font-size:15px; }
+  main { padding-top:40px; padding-bottom:56px; }
+  .crumbs { font-size:14px; color:var(--muted); } .crumbs a { color:var(--muted); }
+  h1 { font-size:clamp(30px,4.2vw,42px); line-height:1.15; letter-spacing:-0.02em; margin:12px 0 16px; }
+  h2 { font-size:26px; line-height:1.25; margin:44px 0 10px; letter-spacing:-0.01em; }
+  h3 { font-size:19px; margin:28px 0 6px; }
+  p, li { color:#334155; }
+  code { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.92em; }
+  .tldr { background:var(--tint); border-radius:14px; padding:18px 22px; margin:24px 0; }
+  .tldr p { margin:0; color:var(--fg); }
+  ol li, ul li { margin:6px 0; }
+  .callout { border:1px solid var(--line); border-radius:14px; padding:22px; margin:28px 0; background:var(--soft); }
+  .callout p { margin:0 0 14px; }
+  .btn { display:inline-block; background:var(--primary); color:#fff; text-decoration:none; font-weight:600; padding:12px 20px; border-radius:10px; }
+  footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:14px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="30" height="30">BinRAR</a>
+    <a class="dl" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe">Download</a>
+  </div>
+</header>
+
+<main>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="./">BinRAR</a> › Fix “not enough space on the disk”</nav>
+  <h1>Fix “There is not enough space on the disk” when extracting to another drive</h1>
+  <p>You're extracting a big <code>.rar</code>, <code>.7z</code>, <code>.zip</code> or <code>.iso</code> to a drive with
+    hundreds of gigabytes free, and it fails with <strong>“There is not enough space on the disk”</strong> or a
+    <strong>write error</strong>. Or your C: drive suddenly drops to 0 bytes free. Here's why it happens and five ways to fix it.</p>
+
+  <div class="tldr"><p><strong>Short answer:</strong> the files are being unpacked into the Windows temp folder on
+    <strong>C:</strong> first, then moved to your destination. If C: doesn't have room for the whole unpacked size, the
+    extraction fails, no matter how much space the destination has.</p></div>
+
+  <h2>Why it happens</h2>
+  <p>Windows gives every program a temporary folder, normally
+    <code>C:\Users\&lt;you&gt;\AppData\Local\Temp</code> (the <code>%TEMP%</code> variable). Archive tools use it whenever
+    they don't know the final destination yet. The classic case is <strong>dragging files out of an open archive
+    window</strong> into Explorer. The tool unpacks everything to <code>%TEMP%</code> first, then Windows moves it.</p>
+  <p>On a PC with a small SSD for C: and a large second drive for games or backups, that temp step is what fails.
+    It can also leave gigabytes of half-extracted leftovers behind in the temp folder.</p>
+
+  <h2>Fix 1: Use “Extract To” instead of drag-and-drop</h2>
+  <p>The simplest fix, and it works in both WinRAR and 7-Zip. When you tell the tool the destination up front, it can
+    write straight there.</p>
+  <ul>
+    <li><strong>WinRAR:</strong> select the archive and click <strong>Extract To</strong>, or right-click the archive in
+      Explorer and choose <strong>Extract files…</strong>. Pick a folder on the drive with space.</li>
+    <li><strong>7-Zip:</strong> right-click the archive, choose <strong>7-Zip → Extract files…</strong>, or click
+      <strong>Extract</strong> in 7-Zip File Manager, and set the destination.</li>
+  </ul>
+
+  <h2>Fix 2: Move WinRAR's temporary folder</h2>
+  <ol>
+    <li>Open WinRAR and go to <strong>Options → Settings</strong>.</li>
+    <li>Open the <strong>Paths</strong> tab.</li>
+    <li>Set <strong>Folder for temporary files</strong> to a folder on a drive with free space, for example
+      <code>E:\Temp</code>.</li>
+    <li>Click <strong>OK</strong> and try again.</li>
+  </ol>
+
+  <h2>Fix 3: Set 7-Zip's working folder</h2>
+  <ol>
+    <li>Open <strong>7-Zip File Manager</strong> and go to <strong>Tools → Options</strong>.</li>
+    <li>Open the <strong>Folders</strong> tab.</li>
+    <li>Under <strong>Working folder</strong>, choose <strong>Specified</strong> and pick a folder on a drive with space.</li>
+  </ol>
+  <p>Note: users have long reported that dragging files out of 7-Zip File Manager still goes through the system temp
+    folder even with this set, so Fix 1 is the more reliable option.</p>
+
+  <h2>Fix 4: Move the Windows TEMP folder</h2>
+  <p>This changes the temp location for every program, so it also helps when Windows' own extraction or other apps
+    fill up C:.</p>
+  <ol>
+    <li>Create a folder on a drive with space, for example <code>D:\Temp</code>.</li>
+    <li>Press <strong>Start</strong>, type <strong>environment variables</strong> and open
+      <strong>Edit environment variables for your account</strong>.</li>
+    <li>Under <em>User variables</em>, select <strong>TEMP</strong>, click <strong>Edit</strong> and set it to
+      <code>D:\Temp</code>. Do the same for <strong>TMP</strong>.</li>
+    <li>Sign out and back in (or restart) so programs pick up the change.</li>
+  </ol>
+  <p>Downside: the second drive must always be connected. If it's an external drive, programs that rely on the temp
+    folder may misbehave when it's unplugged.</p>
+
+  <h2>Fix 5: Use an extractor that never uses the temp folder</h2>
+  <div class="callout">
+    <p><strong>BinRAR</strong> is a free, open-source extractor for Windows built for exactly this problem. It reads the
+      archive a few megabytes at a time and writes each file directly to the destination, so the C: drive is never
+      used. It handles RAR (including multi-part and solid archives), 7z, ZIP, ISO and TAR, and lets you view an
+      archive's contents and extract only the files you need.</p>
+    <a class="btn" href="https://github.com/ThisIsOmi/binrar/releases/latest/download/BinRAR-Setup.exe">Download BinRAR (free)</a>
+    &nbsp; <a href="./">Learn more</a>
+  </div>
+
+  <h2>Get back the space a failed extraction used</h2>
+  <p>A failed extraction can leave large files in the temp folder:</p>
+  <ol>
+    <li>Close WinRAR, 7-Zip and any other archive tools.</li>
+    <li>Press <strong>Win + R</strong>, type <code>%TEMP%</code> and press Enter.</li>
+    <li>Delete folders whose names start with <code>Rar$</code> (WinRAR) or <code>7z</code> (7-Zip), plus anything
+      else large. Skip any files Windows says are in use.</li>
+    <li>For a broader cleanup, open <strong>Settings → System → Storage → Temporary files</strong>.</li>
+  </ol>
+
+  <h2>Still failing? Check these</h2>
+  <ul>
+    <li><strong>The destination really is full.</strong> The unpacked size can be much larger than the archive. Check
+      the total in the archive's file list.</li>
+    <li><strong>FAT32 drives</strong> (many USB sticks) can't store files over 4 GB. Reformat the drive as exFAT or NTFS.</li>
+    <li><strong>Very long paths.</strong> Extract closer to the root of the drive, for example <code>E:\x</code>.</li>
+  </ul>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 BinRAR · <a href="./">Home</a> · <a href="https://github.com/ThisIsOmi/binrar">Source code</a> ·
+    Not affiliated with RARLAB, WinRAR or 7-Zip.</div>
+</footer>
+</body>
+</html>
